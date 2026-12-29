@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
+from glob import escape
+from os import fspath
 from pathlib import Path
-from posix import fspath
 from shlex import join, quote
 from typing import ClassVar, Literal
 from collections.abc import Callable
@@ -58,7 +59,11 @@ def rank_variants(
 
     if find_variants:
         for base, variants in variant_map.items():
-            variants.update(base.parent.glob(base.stem + ".*"))
+            variants.update(
+                path
+                for path in base.parent.glob(escape(base.name) + ".*")
+                if path.with_suffix("") == base and path.is_file()
+            )
 
     ranked_variants = {
         base: sorted(variants, key=ranker) for base, variants in variant_map.items()

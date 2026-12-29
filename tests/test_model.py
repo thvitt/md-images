@@ -58,3 +58,21 @@ def test_copy_selection(mdobject, tmp_path):
     img = tmp_path / "example.png"
     assert img.exists()
     assert img.is_file()
+
+
+@pytest.mark.parametrize("name, unrelated", [
+    ("chart.v2", "chart.md"),
+    ("chart", "chart.old.md"),
+])
+def test_copy_matches_full_image_stem(tmp_path, name, unrelated):
+    doc = tmp_path / "slides.md"
+    doc.write_text(f"![Results]({name}.png)")
+    (tmp_path / f"{name}.png").touch()
+    (tmp_path / f"{name}.svg").touch()
+    (tmp_path / unrelated).touch()
+
+    target = tmp_path / "out"
+    target.mkdir()
+    MdFile(doc).copy(target)
+
+    assert {p.name for p in target.iterdir()} == {"slides.md", f"{name}.svg"}
